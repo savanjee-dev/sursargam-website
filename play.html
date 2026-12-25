@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10110f">
+<meta name="description" content="Listen on SurSargam Play. Find a song on YouTube and play it here with YouTube's official embedded player.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://savanjee-dev.github.io/sursargam-website/play.html">
+<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/savanjee-dev/Sargam/main/shared/src/commonMain/composeResources/drawable/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SurSargam">
+<meta property="og:title" content="SurSargam Play — Listen on the Web">
+<meta property="og:description" content="Find a song on YouTube and play it here with the official embedded player.">
+<meta property="og:url" content="https://savanjee-dev.github.io/sursargam-website/play.html">
+<title>SurSargam Play — Listen on the Web</title>
+<style>
+:root{color-scheme:dark;--bg:#10110f;--panel:#191b17;--muted:#a9afa2;--text:#f5f5ee;--lime:#d5f36a;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 10%,rgba(184,220,82,.13),transparent 30%),radial-gradient(ellipse at 92% 28%,rgba(255,143,187,.12),transparent 28%),var(--bg);color:var(--text);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}button,input{font:inherit}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--lime);outline-offset:4px}
+.wrap{width:min(1040px,calc(100% - 36px));margin:auto}header{position:sticky;top:0;z-index:5;background:rgba(16,17,15,.96);border-bottom:1px solid var(--line)}
+nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:10px;color:var(--lime);font-weight:850;font-size:20px;letter-spacing:-.04em}.brand img{width:36px;height:36px;border-radius:10px;object-fit:cover}.navlinks{display:flex;gap:22px;color:#c3c8bd;font-size:14px}.navlinks a:hover,footer a:hover{color:var(--lime)}
+main{padding:68px 0 82px}.eyebrow{color:var(--lime);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}h1{font-size:clamp(42px,7vw,70px);line-height:1;letter-spacing:-.07em;margin:14px 0 16px}.intro{max-width:700px;color:#b7bdb0;font-size:17px}
+.player-shell{margin-top:34px;padding:clamp(18px,3vw,30px);border:1px solid var(--line);border-radius:28px;background:linear-gradient(145deg,#ffffff0b,#ffffff03);box-shadow:0 18px 50px #0003}
+.search-row{display:flex;gap:10px;align-items:stretch}.search-row input{flex:1;min-width:0;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#0e100d;color:var(--text)}.button{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 19px;border:0;border-radius:999px;background:var(--lime);color:#151811;font-weight:800;cursor:pointer;white-space:nowrap;transition:transform .2s,box-shadow .2s}.button:hover{transform:translateY(-2px);box-shadow:0 12px 35px #d5f36a26}.cta-arrow{width:20px;height:20px;flex:0 0 20px;display:block;stroke:currentColor;stroke-width:2.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .24s cubic-bezier(.2,.75,.25,1),filter .24s ease}.button:hover .cta-arrow{transform:translateX(4px);filter:drop-shadow(0 1px 2px #15181155)}
+.hint{margin:12px 2px 0;color:#929a89;font-size:13px}.player-frame{margin-top:24px;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:#080908;aspect-ratio:16/9;display:grid;place-items:center}.player-frame iframe{width:100%;height:100%;border:0;display:block}.empty{padding:24px;text-align:center;color:#929a89}.empty strong{display:block;color:#e8eddf;font-size:18px;margin-bottom:6px}.player-status{min-height:24px;margin-top:14px;color:#c2c9b8;font-size:13px}
+.disclaimer{margin-top:22px;padding:16px 18px;border:1px solid rgba(213,243,106,.18);border-radius:16px;background:#d5f36a09;color:#b8c0ad;font-size:13px}.disclaimer strong{color:#e4f3bd}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:13px}.foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}.footlinks{display:flex;gap:18px;flex-wrap:wrap}
+@media(max-width:650px){.navlinks{max-width:62%;justify-content:flex-end;flex-wrap:wrap;gap:6px 12px;font-size:12px;line-height:1.2}main{padding:52px 0 64px}.intro{font-size:15px}.search-row{flex-direction:column}.search-row .button{width:100%}.player-frame{border-radius:14px}.player-shell{padding:16px;border-radius:22px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav><a class="brand" href="index.html"><img src="https://raw.githubusercontent.com/savanjee-dev/Sargam/main/shared/src/commonMain/composeResources/drawable/logo.png" alt="">SurSargam</a><div class="navlinks"><a href="index.html">Home</a><a href="features.html">Features</a><a href="play.html" aria-current="page">Play</a><a href="faq.html">FAQ</a><a href="index.html#download">Download</a></div></nav></div></header>
+<main><div class="wrap">
+<div class="eyebrow">Your web listening space</div><h1>Let the music play.</h1>
+<p class="intro">Search for a track on YouTube, then load its video here. Playback runs through YouTube's official embedded player — SurSargam does not host or download music.</p>
+<section class="player-shell" aria-label="YouTube music player">
+<form class="search-row" id="search-form">
+<input id="song-search" type="search" autocomplete="off" placeholder="Search a song, artist or video…" aria-label="Song or artist to search">
+<button class="button" type="submit">Search YouTube <svg class="cta-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+</form>
+<p class="hint">Search opens YouTube in a new tab. Copy a video's link and paste it below to play it here.</p>
+<form class="search-row" id="load-form">
+<input id="video-url" type="url" inputmode="url" autocomplete="url" placeholder="Paste a YouTube video link here…" aria-label="YouTube video URL">
+<button class="button" type="submit">Load player <svg class="cta-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+</form>
+<div class="player-frame" id="player-frame"><div class="empty" id="empty-state"><strong>Your player is ready</strong>Paste a YouTube video link above to start listening.</div></div>
+<div class="player-status" id="player-status" role="status" aria-live="polite">Waiting for a video link.</div>
+<div class="disclaimer"><strong>Playback note:</strong> This page uses YouTube's embedded player and is subject to YouTube's availability, ads, regional restrictions and terms. Some videos may not allow embedded playback.</div>
+</section>
+</div></main>
+<footer><div class="wrap foot"><span>© <span id="year"></span> SurSargam · An independent project by Savan Jee</span><div class="footlinks"><a href="index.html">Home</a><a href="features.html">Features</a><a href="faq.html">FAQ</a><a href="https://github.com/savanjee-dev/Sargam" target="_blank" rel="noreferrer">Source code</a><a href="https://t.me/SurSargam_by_Savanjee" target="_blank" rel="noreferrer">Telegram</a></div></div></footer>
+<script>
+(() => {
+ const searchForm=document.getElementById('search-form');
+ const searchInput=document.getElementById('song-search');
+ const loadForm=document.getElementById('load-form');
+ const urlInput=document.getElementById('video-url');
+ const frame=document.getElementById('player-frame');
+ const status=document.getElementById('player-status');
+ const year=document.getElementById('year');
+ year.textContent=new Date().getFullYear();
+ searchForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  const query=searchInput.value.trim();
+  if(!query){status.textContent='Enter a song or artist to search.';searchInput.focus();return;}
+  window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(query),'_blank','noopener,noreferrer');
+  status.textContent='YouTube search opened in a new tab. Copy a video link and paste it above.';
+ });
+ function getVideoId(raw){
+  let url;
+  try{url=new URL(raw.trim());}catch{return null;}
+  const host=url.hostname.toLowerCase().replace(/^www\./,'').replace(/^m\./,'');
+  if(host==='youtu.be') return url.pathname.split('/').filter(Boolean)[0]||null;
+  if(host==='youtube.com'||host==='music.youtube.com'||host==='youtube-nocookie.com'){
+   if(url.pathname==='/watch') return url.searchParams.get('v');
+   const parts=url.pathname.split('/').filter(Boolean);
+   if(['embed','shorts','live','v'].includes(parts[0])) return parts[1]||null;
+  }
+  return null;
+ }
+ loadForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  const id=getVideoId(urlInput.value);
+  if(!id||! /^[A-Za-z0-9_-]{11}$/.test(id)){
+   status.textContent='That link does not look like a supported YouTube video URL. Try a youtube.com/watch or youtu.be link.';
+   urlInput.focus();return;
+  }
+  const iframe=document.createElement('iframe');
+  iframe.title='YouTube video player';
+  iframe.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id);
+  iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+  iframe.referrerPolicy='strict-origin-when-cross-origin';
+  iframe.allowFullscreen=true;
+  frame.replaceChildren(iframe);
+  status.textContent='Player loaded. Use the controls in the YouTube player to start playback.';
+ });
+})();
+</script>
+</body></html>
