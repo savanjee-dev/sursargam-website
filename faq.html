@@ -23,6 +23,12 @@ main{padding:76px 0 90px}.eyebrow{color:var(--lime);font-size:12px;font-weight:8
 footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:13px}.foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}.footlinks{display:flex;gap:18px;flex-wrap:wrap}
 @media(max-width:650px){.navlinks{max-width:58%;justify-content:flex-end;flex-wrap:wrap;gap:6px 12px;font-size:12px;line-height:1.2}.grid{grid-template-columns:1fr}main{padding:55px 0 70px}.intro{font-size:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Remove blue tap flashes while retaining a visible branded keyboard focus */
+:where(a,button,input,select,textarea,summary,[role="button"],[role="switch"],[role="tab"]){-webkit-tap-highlight-color:transparent}
+:where(a,button,input,select,textarea,summary,[role="button"],[role="switch"],[role="tab"]):focus:not(:focus-visible){outline:none}
+:where(a,button,input,select,textarea,summary,[role="button"],[role="switch"],[role="tab"]):focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+input[type="checkbox"],input[type="radio"]{accent-color:var(--lime)}
 </style>
 <script type="application/ld+json">
 {
