@@ -5,7 +5,7 @@ This Cloudflare Worker powers the public statistics on the official GitHub Pages
 ## Measurements
 - Monthly unique website browsers, using a random first-party browser ID hashed by the Worker.
 - Website APK download requests initiated through the official website.
-- Public GitHub release-asset downloads, sampled hourly.
+- Public GitHub APK asset downloads only, sampled hourly. Non-APK release assets are excluded.
 - Monthly history and all-time totals.
 
 It does not collect names, email addresses, precise location, or cross-site identifiers. Website download requests are not proof of completed downloads or installations. GitHub download counts are asset downloads, not unique people.
