@@ -70,6 +70,7 @@ async function collectGithub(env) {
   for (const release of releases) {
     if (release.draft || release.prerelease) continue;
     for (const asset of release.assets || []) {
+      if (!asset.name || !asset.name.toLowerCase().endsWith(".apk")) continue;
       const previous = await env.DB.prepare("SELECT download_count FROM github_assets WHERE asset_id=?").bind(asset.id).first();
       const oldCount = previous ? Number(previous.download_count) : Number(asset.download_count || 0);
       const newCount = Number(asset.download_count || 0);
