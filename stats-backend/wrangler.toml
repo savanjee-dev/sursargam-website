@@ -1,0 +1,12 @@
+name = "sursargam-stats"
+main = "src/index.js"
+compatibility_date = "2026-12-28"
+
+[triggers]
+crons = ["0 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sursargam-stats"
+database_id = "REPLACE_WITH_YOUR_CLOUDFLARE_D1_DATABASE_ID"
+migrations_dir = "migrations"
