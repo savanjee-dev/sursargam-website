@@ -8,5 +8,5 @@ crons = ["0 * * * *"]
 [[d1_databases]]
 binding = "DB"
 database_name = "sursargam-stats"
-database_id = "REPLACE_WITH_YOUR_CLOUDFLARE_D1_DATABASE_ID"
+database_id = "8ad54ed4-4976-4370-b5f8-4b8571827a53"
 migrations_dir = "migrations"
