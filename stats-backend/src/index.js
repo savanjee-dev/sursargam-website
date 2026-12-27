@@ -41,10 +41,10 @@ async function getStats(db) {
       map.set(row.month, item);
     }
   }
-  const history = [...map.keys()].sort().map((key) => map.get(key));
   const [yearPart, monthPart] = month.split("-").map(Number);
   const previousMonth = monthInIndia(new Date(Date.UTC(yearPart, monthPart - 2, 15, 12)));
   if (!map.has(month)) map.set(month, { month, visitors: 0, websiteDownloads: 0, githubDownloads: 0 });
+  const history = [...map.keys()].sort().map((key) => map.get(key));
   const previous = map.get(previousMonth) || null;
   const current = map.get(month);
   const growth = (field) => previous && previous[field] ? Math.round(((current[field] - previous[field]) / previous[field]) * 1000) / 10 : null;
