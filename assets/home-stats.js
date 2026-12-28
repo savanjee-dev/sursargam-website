@@ -10,10 +10,6 @@ function setDownloads(n){
 }
 function readCache(){
  setDownloads(lastVerifiedTotal);
- try{
-  var saved=JSON.parse(localStorage.getItem(key)||"null");
-  if(saved&&Number.isFinite(Number(saved.downloads)))setDownloads(Number(saved.downloads));
- }catch(_){}
 }
 function saveCache(n){
  try{localStorage.setItem(key,JSON.stringify({downloads:n,updatedAt:Date.now()}))}catch(_){}
