@@ -30,7 +30,7 @@ function fetchDownloads(){
    releases.forEach(function(release){
     if(release.draft||release.prerelease)return;
     (release.assets||[]).forEach(function(asset){
-     if(/\\.apk$/i.test(asset.name||""))total+=Number(asset.download_count||0);
+     if(/\.apk$/i.test(asset.name||""))total+=Number(asset.download_count||0);
     });
    });
    if(releases.length===100&&page<10){page++;return next();}
