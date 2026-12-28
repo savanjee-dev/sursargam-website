@@ -3,10 +3,10 @@
   var $=function(id){return document.getElementById(id)};
   var fmt=function(n){return Number(n||0).toLocaleString("en-IN")};
   var shareId="7b346Jmhbb1Ivtuq";
+  var umamiApi="https://api.umami.is/v1/eu";
   var githubReleases="https://api.github.com/repos/savanjee-dev/Sargam/releases?per_page=100&page=";
-  var cacheKey="sursargam-public-counts-v2";
-  var cacheMs=24*60*60*1000;
-  $("year").textContent=new Date().getFullYear();
+  var cacheKey="sursargam-public-counts-v3";
+  $( "year" ).textContent=new Date().getFullYear();
 
   function show(id,value){var el=$(id);if(el)el.textContent=value;}
   function readCache(){
@@ -25,20 +25,20 @@
     }catch(_){}
   }
   function loadVisitors(){
-    return fetch("https://cloud.umami.is/api/share/"+encodeURIComponent(shareId),{cache:"no-store"})
-      .then(function(r){if(!r.ok)throw Error("share request returned HTTP "+r.status);return r.json();})
+    return fetch(umamiApi+"/share/"+encodeURIComponent(shareId),{headers:{"Accept":"application/json"},cache:"no-store"})
+      .then(function(r){if(!r.ok)throw Error("Umami share lookup returned HTTP "+r.status);return r.json();})
       .then(function(share){
         var websiteId=share&&(share.websiteId||share.entityId);
         var token=share&&share.token;
-        if(!websiteId||!token)throw Error("public share details were not returned");
-        var url="https://cloud.umami.is/api/websites/"+encodeURIComponent(websiteId)+"/stats?startAt=0&endAt="+Date.now();
+        if(!websiteId||!token)throw Error("the public share did not return a website ID and access token");
+        var url=umamiApi+"/websites/"+encodeURIComponent(websiteId)+"/stats?startAt=0&endAt="+Date.now();
         return fetch(url,{headers:{"Accept":"application/json","x-umami-share-token":token,"x-umami-share-context":"1"},cache:"no-store"});
       })
-      .then(function(r){if(!r.ok)throw Error("stats request returned HTTP "+r.status);return r.json();})
+      .then(function(r){if(!r.ok)throw Error("Umami visitor stats returned HTTP "+r.status);return r.json();})
       .then(function(data){
         var visitors=data&&data.visitors;
         if(visitors&&typeof visitors==="object")visitors=visitors.value;
-        if(visitors===undefined||visitors===null||!Number.isFinite(Number(visitors)))throw Error("visitor total missing from response");
+        if(visitors===undefined||visitors===null||!Number.isFinite(Number(visitors)))throw Error("visitor total missing from Umami response");
         return Number(visitors);
       });
   }
@@ -52,7 +52,7 @@
           releases.forEach(function(release){
             if(release.draft||release.prerelease)return;
             (release.assets||[]).forEach(function(asset){
-              if(/\.apk$/i.test(asset.name||""))total+=Number(asset.download_count||0);
+              if(/\\.apk$/i.test(asset.name||""))total+=Number(asset.download_count||0);
             });
           });
           if(releases.length===100&&page<10){page++;return next();}
@@ -75,7 +75,7 @@
   loadVisitors().then(function(value){
     saveCache("visitors",value);
     show("visitors",fmt(value));
-    show("status","Visitor count refreshed successfully. APK downloads update independently.");
+    show("status","Website visitor count refreshed successfully. APK downloads update independently.");
   }).catch(function(error){
     show("visitors",typeof cache.visitors==="number"?fmt(cache.visitors):"Unavailable");
     show("status","Website visitor count could not refresh: "+error.message+". APK downloads are checked separately.");
