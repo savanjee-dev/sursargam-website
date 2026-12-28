@@ -4,6 +4,15 @@ var $=function(id){return document.getElementById(id)};
 var shareId="7b346Jmhbb1Ivtuq";
 var umamiApi="https://gateway-eu.umami.is/api";
 var fmt=function(n){return Number(n||0).toLocaleString("en-IN")};
+function setDownloads(n){
+ var nodes=document.querySelectorAll("#home-apk-downloads,#home-hero-apk-downloads");
+ nodes.forEach(function(node){node.textContent=fmt(n)});
+}
+function cacheDownloads(n){
+ cached.downloads=n;
+ try{localStorage.setItem(key,JSON.stringify(cached))}catch(_){}
+}
+
 function visitors(){
  return fetch(umamiApi+"/share/"+encodeURIComponent(shareId),{headers:{"Accept":"application/json"},cache:"no-store"})
  .then(function(r){if(!r.ok)throw Error("Umami share HTTP "+r.status);return r.json()})
@@ -31,9 +40,10 @@ function downloads(){
 var key="sursargam-home-counts-v4",cached={};
 try{cached=JSON.parse(localStorage.getItem(key)||"{}")}catch(_){}
 if(typeof cached.visitors==="number")$("home-visitors").textContent=fmt(cached.visitors);
-if(typeof cached.downloads==="number")$("home-apk-downloads").textContent=fmt(cached.downloads);
+if(typeof cached.downloads==="number")setDownloads(cached.downloads);
 var status=$("home-stats-status"),success=[];
 function updateStatus(){if(status)status.textContent=success.length?"Live totals · "+success.join(" and ")+" refreshed "+new Date().toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"Refreshing visitor and APK totals independently."}
 visitors().then(function(n){$("home-visitors").textContent=fmt(n);cached.visitors=n;try{localStorage.setItem(key,JSON.stringify(cached))}catch(_){}success.push("website visitors");updateStatus()}).catch(function(){if(status)status.textContent="Website visitor count unavailable; APK downloads are checked separately."});
-downloads().then(function(n){$("home-apk-downloads").textContent=fmt(n);cached.downloads=n;try{localStorage.setItem(key,JSON.stringify(cached))}catch(_){}success.push("APK downloads");updateStatus()}).catch(function(){if(status)status.textContent="APK download count unavailable; website visitors are checked separately."});
+downloads().then(function(n){setDownloads(n);cacheDownloads(n);success.push("APK downloads");updateStatus()}).catch(function(){if(status)status.textContent="APK download count unavailable; website visitors are checked separately."});
+window.setInterval(function(){if(document.hidden)return;downloads().then(function(n){setDownloads(n);cacheDownloads(n)}).catch(function(){})},300000);
 })();
