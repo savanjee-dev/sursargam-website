@@ -1,15 +1,16 @@
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
-var shareId="bfvvaq3Q44EVc3vV";
+var shareId="7b346Jmhbb1Ivtuq";
+var umamiApi="https://api.umami.is/v1/eu";
 var fmt=function(n){return Number(n||0).toLocaleString("en-IN")};
 function visitors(){
- return fetch("https://cloud.umami.is/api/share/"+encodeURIComponent(shareId),{cache:"no-store"})
+ return fetch(umamiApi+"/share/"+encodeURIComponent(shareId),{headers:{"Accept":"application/json"},cache:"no-store"})
  .then(function(r){if(!r.ok)throw Error("Umami share HTTP "+r.status);return r.json()})
  .then(function(s){
    var websiteId=s&&(s.websiteId||s.entityId),token=s&&s.token;
-   if(!websiteId||!token)throw Error("Umami share details missing");
-   return fetch("https://cloud.umami.is/api/websites/"+encodeURIComponent(websiteId)+"/stats?startAt=0&endAt="+Date.now(),{headers:{"Accept":"application/json","x-umami-share-token":token,"x-umami-share-context":"1"},cache:"no-store"})
+   if(!websiteId||!token)throw Error("Umami public share details missing");
+   return fetch(umamiApi+"/websites/"+encodeURIComponent(websiteId)+"/stats?startAt=0&endAt="+Date.now(),{headers:{"Accept":"application/json","x-umami-share-token":token,"x-umami-share-context":"1"},cache:"no-store"})
  })
  .then(function(r){if(!r.ok)throw Error("Umami stats HTTP "+r.status);return r.json()})
  .then(function(d){var n=d&&d.visitors;if(n&&typeof n==="object")n=n.value;if(n===undefined||n===null||!Number.isFinite(Number(n)))throw Error("Umami visitor total missing");return Number(n)});
@@ -27,12 +28,12 @@ function downloads(){
  }
  return next();
 }
-var key="sursargam-home-counts-v2",cached={};
+var key="sursargam-home-counts-v3",cached={};
 try{cached=JSON.parse(localStorage.getItem(key)||"{}")}catch(_){}
 if(typeof cached.visitors==="number")$("home-visitors").textContent=fmt(cached.visitors);
 if(typeof cached.downloads==="number")$("home-apk-downloads").textContent=fmt(cached.downloads);
 var status=$("home-stats-status"),success=[];
 function updateStatus(){if(status)status.textContent=success.length?"Live totals · "+success.join(" and ")+" refreshed "+new Date().toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"Refreshing visitor and APK totals independently."}
-visitors().then(function(n){$("home-visitors").textContent=fmt(n);cached.visitors=n;try{localStorage.setItem(key,JSON.stringify(cached))}catch(_){}success.push("website visitors");updateStatus()}).catch(function(e){if(status)status.textContent="Website visitor count unavailable; APK downloads are checked separately."});
-downloads().then(function(n){$("home-apk-downloads").textContent=fmt(n);cached.downloads=n;try{localStorage.setItem(key,JSON.stringify(cached))}catch(_){}success.push("APK downloads");updateStatus()}).catch(function(e){if(status)status.textContent="APK download count unavailable; website visitors are checked separately."});
+visitors().then(function(n){$("home-visitors").textContent=fmt(n);cached.visitors=n;try{localStorage.setItem(key,JSON.stringify(cached))}catch(_){}success.push("website visitors");updateStatus()}).catch(function(){if(status)status.textContent="Website visitor count unavailable; APK downloads are checked separately."});
+downloads().then(function(n){$("home-apk-downloads").textContent=fmt(n);cached.downloads=n;try{localStorage.setItem(key,JSON.stringify(cached))}catch(_){}success.push("APK downloads");updateStatus()}).catch(function(){if(status)status.textContent="APK download count unavailable; website visitors are checked separately."});
 })();
