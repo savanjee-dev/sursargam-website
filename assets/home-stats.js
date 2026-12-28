@@ -1,6 +1,7 @@
 (function(){
 "use strict";
-var key="sursargam-apk-downloads-v5";
+var key="sursargam-apk-downloads-v6";
+var lastVerifiedTotal=78;
 var fmt=function(n){return Number(n||0).toLocaleString("en-IN")};
 function setDownloads(n){
  document.querySelectorAll("#home-apk-downloads,#home-hero-apk-downloads").forEach(function(node){
@@ -8,6 +9,7 @@ function setDownloads(n){
  });
 }
 function readCache(){
+ setDownloads(lastVerifiedTotal);
  try{
   var saved=JSON.parse(localStorage.getItem(key)||"null");
   if(saved&&Number.isFinite(Number(saved.downloads)))setDownloads(Number(saved.downloads));
