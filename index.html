@@ -189,6 +189,32 @@ footer{padding:35px 0 50px;border-top:1px solid var(--line);color:#9ca394;font-s
 @media(max-width:520px){.hero-download-live{top:84px;right:10px;gap:7px;padding:7px 9px}.hero-download-live .live-status{font-size:8px}.hero-download-live .live-dot{width:6px;height:6px;flex-basis:6px}.hero-download-live .live-divider{height:14px}.hero-download-live .live-label{font-size:7px;letter-spacing:.045em}.hero-download-live .live-count{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.hero-download-live .live-dot{animation:none}}
 @media(max-width:760px){.stats-preview-grid{grid-template-columns:1fr}.stats-preview-card{padding:20px}.stats-preview-foot{align-items:flex-start;flex-direction:column}}
+
+/* Mobile menu motion: one compositor-friendly transition, without competing keyframes. */
+@media(max-width:800px){
+  .navlinks{
+    animation:none!important;
+    will-change:transform,opacity;
+    transform:translate3d(0,-7px,0) scale(.985)!important;
+    opacity:0!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+    transition:opacity .18s ease,transform .24s cubic-bezier(.2,.75,.25,1),visibility 0s linear .24s!important;
+    -webkit-backdrop-filter:blur(14px) saturate(1.2);
+    backdrop-filter:blur(14px) saturate(1.2);
+  }
+  .navlinks.open{
+    transform:translate3d(0,0,0) scale(1)!important;
+    opacity:1!important;
+    visibility:visible!important;
+    pointer-events:auto!important;
+    transition:opacity .18s ease,transform .24s cubic-bezier(.2,.75,.25,1),visibility 0s!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  @media(max-width:800px){.navlinks,.navlinks.open{will-change:auto;transition:none!important;transform:none!important}}
+}
+
 </style>
 </head>
 <body>
