@@ -1,1 +1,78 @@
-(function(){var api=(window.SURSARGAM_STATS_API||"").replace(/\/$/,""),$=function(id){return document.getElementById(id)},fmt=function(n){return Number(n||0).toLocaleString("en-IN")};$("year").textContent=new Date().getFullYear();if(!api){$("status").textContent="Statistics service is not configured. Public counters will appear after backend deployment.";return;}fetch(api+"/api/stats",{cache:"no-store"}).then(function(r){if(!r.ok)throw Error();return r.json()}).then(function(d){var m=d.monthly||{},t=d.totals||{},h=d.history||[],rs=d.releases||[];$("period").textContent=(d.currentMonth||"CURRENT MONTH")+" · INDIA TIME";$("mv").textContent=fmt(m.visitors);$("ms").textContent=fmt(m.websiteDownloads);$("mg").textContent=fmt(m.githubDownloads);$("tv").textContent=fmt(t.uniqueVisitors);$("ts").textContent=fmt(t.websiteDownloadRequests);$("tg").textContent=fmt(t.githubDownloads);$("tm").textContent=fmt(h.length);var g=d.growth||{};var sg=function(id,v){$(id).textContent=v===null||v===undefined?"Not enough history":(v>0?"+":"")+Number(v).toFixed(1)+"%"};sg("growth-visitors",g.visitors);sg("growth-website",g.websiteDownloads);sg("growth-github",g.githubDownloads);$("updated").textContent=d.updatedAt?"Updated "+new Date(d.updatedAt).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"GitHub snapshot pending";$("sync").textContent=d.updatedAt?new Date(d.updatedAt).toLocaleDateString("en-IN",{day:"numeric",month:"short"}):"Pending";var max=Math.max(1,...h.map(function(x){return Number(x.visitors||0)}));$("history").innerHTML=h.length?h.slice(-12).map(function(x){return '<div class="bar"><span class="muted">'+String(x.month).replace(/</g,"&lt;")+'</span><div class="track"><div class="fill" style="width:'+Math.max(1,Number(x.visitors||0)/max*100)+'%"></div></div><span class="muted">'+fmt(x.visitors)+' visits</span></div>'}).join(""):'<p class="muted">Monthly history will appear as data is collected.</p>';$("history-rows").innerHTML=h.length?h.slice().reverse().map(function(x){return "<tr><td>"+String(x.month)+"</td><td>"+fmt(x.visitors)+"</td><td>"+fmt(x.websiteDownloads)+"</td><td>"+fmt(x.githubDownloads)+"</td></tr>"}).join(""):'<tr><td colspan="4" class="muted">No monthly history yet.</td></tr>';$("releases").innerHTML=rs.length?rs.map(function(x){var tag=String(x.tag||"Release").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]});return "<tr><td>"+tag+"</td><td>"+fmt(x.downloads)+"</td></tr>"}).join(""):'<tr><td colspan="2" class="muted">No release snapshots yet.</td></tr>';$("status").textContent="Statistics are connected. Website activity is collected continuously; GitHub APK totals refresh hourly."}).catch(function(){$("status").textContent="Statistics are temporarily unavailable. Existing data has not been replaced."})})();
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id)};
+  var fmt=function(n){return Number(n||0).toLocaleString("en-IN")};
+  var shareId="bfvvaq3Q44EVc3vV";
+  var githubReleases="https://api.github.com/repos/savanjee-dev/Sargam/releases?per_page=100&page=";
+  var cacheKey="sursargam-public-counts-v1";
+  var cacheMs=5*60*1000;
+  $("year").textContent=new Date().getFullYear();
+
+  function show(id,value){$(id).textContent=value;}
+  function readCache(){
+    try{
+      var item=JSON.parse(localStorage.getItem(cacheKey)||"null");
+      if(item&&Date.now()-item.savedAt<cacheMs)return item;
+    }catch(_){}
+    return null;
+  }
+  function saveCache(data){
+    try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),data:data}));}catch(_){}
+  }
+  function loadVisitors(){
+    return fetch("https://cloud.umami.is/api/share/"+encodeURIComponent(shareId),{cache:"no-store"})
+      .then(function(r){if(!r.ok)throw Error("Share link unavailable");return r.json();})
+      .then(function(share){
+        if(!share||!share.websiteId||!share.token)throw Error("Share access unavailable");
+        var url="https://cloud.umami.is/api/websites/"+encodeURIComponent(share.websiteId)+"/stats?startAt=0&endAt="+Date.now();
+        return fetch(url,{headers:{"x-umami-share-token":share.token,"x-umami-share-context":"1"},cache:"no-store"});
+      })
+      .then(function(r){if(!r.ok)throw Error("Visitor statistics unavailable");return r.json();})
+      .then(function(data){
+        var visitors=data.visitors;
+        if(visitors&&typeof visitors==="object")visitors=visitors.value;
+        if(!Number.isFinite(Number(visitors)))throw Error("Visitor count missing");
+        return Number(visitors);
+      });
+  }
+  function loadApkDownloads(){
+    var page=1,total=0;
+    function next(){
+      return fetch(githubReleases+page,{headers:{"Accept":"application/vnd.github+json"},cache:"no-store"})
+        .then(function(r){if(!r.ok)throw Error("GitHub release data unavailable");return r.json();})
+        .then(function(releases){
+          if(!Array.isArray(releases))throw Error("Invalid GitHub release data");
+          releases.forEach(function(release){
+            if(release.draft||release.prerelease)return;
+            (release.assets||[]).forEach(function(asset){
+              if(/\.apk$/i.test(asset.name||""))total+=Number(asset.download_count||0);
+            });
+          });
+          if(releases.length===100&&page<10){page++;return next();}
+          return total;
+        });
+    }
+    return next();
+  }
+  function render(data){
+    show("visitors",fmt(data.visitors));
+    show("downloads",fmt(data.downloads));
+    show("updated","Updated "+new Date(data.updatedAt).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}));
+    show("status","Visitor totals come from Umami. APK totals are the cumulative download counts for published APK assets on GitHub Releases.");
+  }
+  var cached=readCache();
+  if(cached&&cached.data)render(cached.data);
+  Promise.all([loadVisitors(),loadApkDownloads()]).then(function(values){
+    var data={visitors:values[0],downloads:values[1],updatedAt:Date.now()};
+    saveCache(data);
+    render(data);
+  }).catch(function(){
+    if(!cached){
+      show("visitors","Unavailable");
+      show("downloads","Unavailable");
+      show("status","Live statistics could not be loaded right now. Please refresh later.");
+    }else{
+      show("status","Showing the last saved figures. A live refresh could not be completed.");
+    }
+  });
+})();
