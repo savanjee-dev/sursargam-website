@@ -2,7 +2,7 @@
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var shareId="7b346Jmhbb1Ivtuq";
-var umamiApi="https://gateway-eu.umami.is/api";
+
 var fmt=function(n){return Number(n||0).toLocaleString("en-IN")};
 function setDownloads(n){
  var nodes=document.querySelectorAll("#home-apk-downloads,#home-hero-apk-downloads");
@@ -13,17 +13,30 @@ function cacheDownloads(n){
  try{localStorage.setItem(key,JSON.stringify(cached))}catch(_){}
 }
 
-function visitors(){
- return fetch(umamiApi+"/share/"+encodeURIComponent(shareId),{headers:{"Accept":"application/json"},cache:"no-store"})
- .then(function(r){if(!r.ok)throw Error("Umami share HTTP "+r.status);return r.json()})
- .then(function(s){
-   var websiteId=s&&(s.websiteId||s.entityId),token=s&&s.token;
-   if(!websiteId||!token)throw Error("Umami public share details missing");
-   return fetch(umamiApi+"/websites/"+encodeURIComponent(websiteId)+"/stats?startAt=0&endAt="+Date.now(),{headers:{"Accept":"application/json","x-umami-share-token":token,"x-umami-share-context":"1"},cache:"no-store"})
- })
- .then(function(r){if(!r.ok)throw Error("Umami stats HTTP "+r.status);return r.json()})
- .then(function(d){var n=d&&d.visitors;if(n&&typeof n==="object")n=n.value;if(n===undefined||n===null||!Number.isFinite(Number(n)))throw Error("Umami visitor total missing");return Number(n)});
+function fetchUmamiVisitors(){
+ var regions=["us","eu"],lastError;
+ function tryRegion(index){
+  if(index>=regions.length)return Promise.reject(lastError||Error("Umami visitor service unavailable"));
+  var api="https://cloud.umami.is/analytics/"+regions[index]+"/api";
+  return fetch(api+"/share/"+encodeURIComponent(shareId),{headers:{"Accept":"application/json"},cache:"no-store"})
+   .then(function(r){if(!r.ok)throw Error("Umami "+regions[index]+" share HTTP "+r.status);return r.json()})
+   .then(function(share){
+    var websiteId=share&&(share.websiteId||share.entityId),token=share&&share.token;
+    if(!websiteId||!token)throw Error("Umami public share details missing");
+    return fetch(api+"/websites/"+encodeURIComponent(websiteId)+"/stats?startAt=0&endAt="+Date.now(),{headers:{"Accept":"application/json","x-umami-share-token":token,"x-umami-share-context":"1"},cache:"no-store"});
+   })
+   .then(function(r){if(!r.ok)throw Error("Umami "+regions[index]+" visitor stats HTTP "+r.status);return r.json()})
+   .then(function(data){
+    var n=data&&data.visitors;
+    if(n&&typeof n==="object")n=n.value;
+    if(n===undefined||n===null||!Number.isFinite(Number(n)))throw Error("Umami visitor total missing");
+    return Number(n);
+   })
+   .catch(function(error){lastError=error;return tryRegion(index+1)});
+ }
+ return tryRegion(0);
 }
+function visitors(){return fetchUmamiVisitors();}
 function downloads(){
  var page=1,total=0;
  function next(){
