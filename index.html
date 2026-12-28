@@ -199,7 +199,7 @@ footer{padding:35px 0 50px;border-top:1px solid var(--line);color:#9ca394;font-s
     opacity:0!important;
     visibility:hidden!important;
     pointer-events:none!important;
-    transition:opacity .18s ease,transform .24s cubic-bezier(.2,.75,.25,1),visibility 0s linear .24s!important;
+    transition:opacity .18s ease,transform .24s cubic-bezier(.2,.75,.25,1),scale .18s ease-out,visibility 0s linear .24s!important;
     -webkit-backdrop-filter:blur(14px) saturate(1.2);
     backdrop-filter:blur(14px) saturate(1.2);
   }
@@ -208,7 +208,7 @@ footer{padding:35px 0 50px;border-top:1px solid var(--line);color:#9ca394;font-s
     opacity:1!important;
     visibility:visible!important;
     pointer-events:auto!important;
-    transition:opacity .18s ease,transform .24s cubic-bezier(.2,.75,.25,1),visibility 0s!important;
+    transition:opacity .18s ease,transform .24s cubic-bezier(.2,.75,.25,1),scale .18s ease-out,visibility 0s!important;
   }
 }
 @media(prefers-reduced-motion:reduce){
