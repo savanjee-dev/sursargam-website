@@ -3,7 +3,7 @@
   var $=function(id){return document.getElementById(id)};
   var fmt=function(n){return Number(n||0).toLocaleString("en-IN")};
   var shareId="7b346Jmhbb1Ivtuq";
-
+  var umamiApi="https://gateway-eu.umami.is/api";
   var githubReleases="https://api.github.com/repos/savanjee-dev/Sargam/releases?per_page=100&page=";
   var cacheKey="sursargam-public-counts-v4";
   $( "year" ).textContent=new Date().getFullYear();
@@ -24,31 +24,24 @@
       localStorage.setItem(cacheKey,JSON.stringify({data:data}));
     }catch(_){}
   }
-  function fetchUmamiVisitors(){
-   var regions=["us","eu"],lastError;
-   function tryRegion(index){
-    if(index>=regions.length)return Promise.reject(lastError||Error("Umami visitor service unavailable"));
-    var api="https://cloud.umami.is/analytics/"+regions[index]+"/api";
-    return fetch(api+"/share/"+encodeURIComponent(shareId),{headers:{"Accept":"application/json"},cache:"no-store"})
-     .then(function(r){if(!r.ok)throw Error("Umami "+regions[index]+" share HTTP "+r.status);return r.json()})
-     .then(function(share){
-      var websiteId=share&&(share.websiteId||share.entityId),token=share&&share.token;
-      if(!websiteId||!token)throw Error("Umami public share details missing");
-      return fetch(api+"/websites/"+encodeURIComponent(websiteId)+"/stats?startAt=0&endAt="+Date.now(),{headers:{"Accept":"application/json","x-umami-share-token":token,"x-umami-share-context":"1"},cache:"no-store"});
-     })
-     .then(function(r){if(!r.ok)throw Error("Umami "+regions[index]+" visitor stats HTTP "+r.status);return r.json()})
-     .then(function(data){
-      var n=data&&data.visitors;
-      if(n&&typeof n==="object")n=n.value;
-      if(n===undefined||n===null||!Number.isFinite(Number(n)))throw Error("Umami visitor total missing");
-      return Number(n);
-     })
-     .catch(function(error){lastError=error;return tryRegion(index+1)});
-   }
-   return tryRegion(0);
+  function loadVisitors(){
+    return fetch(umamiApi+"/share/"+encodeURIComponent(shareId),{headers:{"Accept":"application/json"},cache:"no-store"})
+      .then(function(r){if(!r.ok)throw Error("Umami share lookup returned HTTP "+r.status);return r.json();})
+      .then(function(share){
+        var websiteId=share&&(share.websiteId||share.entityId);
+        var token=share&&share.token;
+        if(!websiteId||!token)throw Error("the public share did not return a website ID and access token");
+        var url=umamiApi+"/websites/"+encodeURIComponent(websiteId)+"/stats?startAt=0&endAt="+Date.now();
+        return fetch(url,{headers:{"Accept":"application/json","x-umami-share-token":token,"x-umami-share-context":"1"},cache:"no-store"});
+      })
+      .then(function(r){if(!r.ok)throw Error("Umami visitor stats returned HTTP "+r.status);return r.json();})
+      .then(function(data){
+        var visitors=data&&data.visitors;
+        if(visitors&&typeof visitors==="object")visitors=visitors.value;
+        if(visitors===undefined||visitors===null||!Number.isFinite(Number(visitors)))throw Error("visitor total missing from Umami response");
+        return Number(visitors);
+      });
   }
-  
-  function loadVisitors(){return fetchUmamiVisitors();}
   function loadApkDownloads(){
     var page=1,total=0;
     function next(){
