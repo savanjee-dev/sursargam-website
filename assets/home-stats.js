@@ -2,7 +2,7 @@
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var shareId="7b346Jmhbb1Ivtuq";
-var umamiApi="https://api.umami.is/v1/eu";
+var umamiApi="https://gateway-eu.umami.is/api";
 var fmt=function(n){return Number(n||0).toLocaleString("en-IN")};
 function visitors(){
  return fetch(umamiApi+"/share/"+encodeURIComponent(shareId),{headers:{"Accept":"application/json"},cache:"no-store"})
@@ -28,7 +28,7 @@ function downloads(){
  }
  return next();
 }
-var key="sursargam-home-counts-v3",cached={};
+var key="sursargam-home-counts-v4",cached={};
 try{cached=JSON.parse(localStorage.getItem(key)||"{}")}catch(_){}
 if(typeof cached.visitors==="number")$("home-visitors").textContent=fmt(cached.visitors);
 if(typeof cached.downloads==="number")$("home-apk-downloads").textContent=fmt(cached.downloads);

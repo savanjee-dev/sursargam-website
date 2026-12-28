@@ -3,9 +3,9 @@
   var $=function(id){return document.getElementById(id)};
   var fmt=function(n){return Number(n||0).toLocaleString("en-IN")};
   var shareId="7b346Jmhbb1Ivtuq";
-  var umamiApi="https://api.umami.is/v1/eu";
+  var umamiApi="https://gateway-eu.umami.is/api";
   var githubReleases="https://api.github.com/repos/savanjee-dev/Sargam/releases?per_page=100&page=";
-  var cacheKey="sursargam-public-counts-v3";
+  var cacheKey="sursargam-public-counts-v4";
   $( "year" ).textContent=new Date().getFullYear();
 
   function show(id,value){var el=$(id);if(el)el.textContent=value;}
