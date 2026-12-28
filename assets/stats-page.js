@@ -2,7 +2,7 @@
   "use strict";
   var $=function(id){return document.getElementById(id)};
   var fmt=function(n){return Number(n||0).toLocaleString("en-IN")};
-  var shareId="bfvvaq3Q44EVc3vV";
+  var shareId="7b346Jmhbb1Ivtuq";
   var githubReleases="https://api.github.com/repos/savanjee-dev/Sargam/releases?per_page=100&page=";
   var cacheKey="sursargam-public-counts-v2";
   var cacheMs=24*60*60*1000;
