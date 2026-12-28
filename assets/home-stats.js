@@ -22,7 +22,7 @@ function downloads(){
   .then(function(r){if(!r.ok)throw Error("GitHub releases HTTP "+r.status);return r.json()})
   .then(function(rs){
    if(!Array.isArray(rs))throw Error("GitHub release data invalid");
-   rs.forEach(function(r){if(r.draft||r.prerelease)return;(r.assets||[]).forEach(function(a){if(/\\.apk$/i.test(a.name||""))total+=Number(a.download_count||0)})});
+   rs.forEach(function(r){if(r.draft||r.prerelease)return;(r.assets||[]).forEach(function(a){if(/\.apk$/i.test(a.name||""))total+=Number(a.download_count||0)})});
    if(rs.length===100&&page<10){page++;return next()}return total
   })
  }
