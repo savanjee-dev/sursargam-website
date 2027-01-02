@@ -1,6 +1,6 @@
 /* SurSargam cassette logo system — soft rounded rectangle */
 :root {
-  --sursargam-logo-radius: 12px;
+  --sursargam-logo-radius: 9px;
   --sursargam-logo-surface: rgba(213, 243, 106, .075);
   --sursargam-logo-border: rgba(213, 243, 106, .2);
   --sursargam-logo-glow: 0 4px 18px rgba(213, 243, 106, .09);
@@ -16,7 +16,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 3px;
+  padding: 2px;
   overflow: hidden;
   border: 1px solid var(--sursargam-logo-border);
   border-radius: var(--sursargam-logo-radius);
@@ -35,7 +35,7 @@
   display: block;
   object-fit: contain;
   object-position: center;
-  border-radius: 8px;
+  border-radius: 7px;
 }
 
 /* Release/download identity uses the same horizontal logo treatment. */
@@ -44,7 +44,7 @@
   height: 56px;
   flex: 0 0 82px;
   box-sizing: border-box;
-  padding: 4px;
+  padding: 2px;
   object-fit: contain;
   object-position: center;
   border: 1px solid var(--sursargam-logo-border);
